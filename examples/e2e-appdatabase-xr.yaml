@@ -1,0 +1,21 @@
+# Owner:    Team Application (provider-sql)
+# Contract: Consumer owns valid inputs — sqlInstanceRef, databaseName, userName.
+#           The only coupling to Team Infra: the SQLInstance name.
+#           Mirrors the e2e test resource (e2e-orders-db-api-contract)
+apiVersion: azure.platform.upbound.io/v1alpha1
+kind: AppDatabase
+metadata:
+  name: e2e-orders-db-api-contract
+  namespace: default
+spec:
+  parameters:
+    sqlInstanceRef:
+      name: e2e-mysql-api-contract   # only infra coupling: the SQLInstance name
+    databaseName: orders
+    userName: orders-svc
+    userPasswordSecretRef:
+      name: e2e-orders-svc-password
+      namespace: default
+      key: password
+  writeConnectionSecretToRef:
+    name: e2e-orders-db-credentials

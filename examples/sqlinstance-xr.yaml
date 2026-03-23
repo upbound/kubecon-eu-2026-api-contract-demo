@@ -1,0 +1,29 @@
+# Owner:    Team Infrastructure (provider-azure)
+# Contract: Provider owns API stability of this XRD.
+#           Consumers read spec.writeConnectionSecretToRef.name — nothing else.
+#           Breaking this field is a breaking change. Consumers own valid inputs.
+apiVersion: azure.platform.upbound.io/v1alpha1
+kind: SQLInstance
+metadata:
+  name: prod-db-mysql
+  namespace: default
+  labels:
+    # Stable contract identifier — consumers select by this label, never by name
+    azure.platform.upbound.io/network-id: prod-net
+spec:
+  crossplane:
+    compositionSelector:
+      matchLabels:
+        dbengine: mysql
+  parameters:
+    region: germanywestcentral
+    storageGB: 32
+    version: "8.0.21"
+    networkRef:
+      id: prod-net
+    passwordSecretRef:
+      name: mysql-admin-password
+      key: password
+  # Published XRD contract field — versioned, documented, breaking-change-tracked
+  writeConnectionSecretToRef:
+    name: prod-db-credentials

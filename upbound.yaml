@@ -1,0 +1,38 @@
+apiVersion: meta.dev.upbound.io/v2alpha1
+kind: Project
+metadata:
+  name: api-contract-demo
+spec:
+  apiDependencies:
+  - git:
+      path: package/crds
+      ref: master
+      repository: https://github.com/crossplane-contrib/provider-sql
+    type: crd
+  - k8s:
+      version: v1.33.0
+    type: k8s
+  dependsOn:
+  - apiVersion: pkg.crossplane.io/v1
+    kind: Configuration
+    package: xpkg.upbound.io/upbound/configuration-azure-database
+    version: v2.1.0-rc2-kubecon
+  - apiVersion: pkg.crossplane.io/v1
+    kind: Provider
+    package: xpkg.upbound.io/crossplane-contrib/provider-sql
+    version: '>=v0.0.0'
+  - apiVersion: pkg.crossplane.io/v1
+    kind: Function
+    package: xpkg.upbound.io/crossplane-contrib/function-auto-ready
+    version: '>=v0.0.0'
+  description: |
+    KubeCon EU 2026 demo: AppDatabase XR demonstrates loose XRD-level API
+    contracts between teams. Team App declares a database + user without knowing
+    VNet topology, subnet delegation, or FlexibleServer SKUs — only the published
+    SQLInstance XRD contract matters.
+  license: Apache-2.0
+  maintainer: Upbound User <user@example.com>
+  readme: |
+    This is where you can add a readme for your project.
+  repository: xpkg.upbound.io/solutions/api-contract-demo
+  source: github.com/upbound/project-template-scratch

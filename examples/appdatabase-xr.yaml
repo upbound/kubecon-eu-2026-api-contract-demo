@@ -1,0 +1,26 @@
+# Owner:    Team Application (provider-sql)
+# Contract: Consumer owns valid inputs — sqlInstanceRef, databaseName, userName.
+#           No VNet CIDRs. No subnet delegation. No FlexibleServer SKUs.
+#           The only coupling to Team Infra: the SQLInstance name.
+apiVersion: azure.platform.upbound.io/v1alpha1
+kind: AppDatabase
+metadata:
+  name: orders-db
+  namespace: default
+spec:
+  parameters:
+    sqlInstanceRef:
+      name: prod-db-mysql    # selects the SQLInstance by name — the only infra coupling
+    databaseName: orders
+    userName: orders-svc
+    privileges:
+      - SELECT
+      - INSERT
+      - UPDATE
+      - DELETE
+    userPasswordSecretRef:
+      name: orders-svc-password
+      namespace: default
+      key: password
+  writeConnectionSecretToRef:
+    name: orders-db-credentials

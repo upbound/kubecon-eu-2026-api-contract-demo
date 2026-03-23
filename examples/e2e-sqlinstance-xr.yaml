@@ -1,0 +1,31 @@
+# Owner:    Team Infrastructure (provider-azure)
+# Contract: status.endpoint + status.port are the stable API boundary.
+#           Mirrors the e2e test resource (e2e-mysql-api-contract)
+apiVersion: azure.platform.upbound.io/v1alpha1
+kind: SQLInstance
+metadata:
+  name: e2e-mysql-api-contract
+  namespace: default
+  labels:
+    azure.platform.upbound.io/network-id: e2e-net-api-contract
+spec:
+  crossplane:
+    compositionSelector:
+      matchLabels:
+        dbengine: mysql
+  parameters:
+    region: germanywestcentral
+    storageGB: 32
+    version: "8.0.21"
+    networkRef:
+      id: e2e-net-api-contract
+    passwordSecretRef:
+      name: e2e-mysql-admin-password
+      key: password
+    publicNetworkAccess: Enabled
+    firewallRules:
+      - name: allow-all
+        startIpAddress: "0.0.0.0"
+        endIpAddress: "255.255.255.255"
+  writeConnectionSecretToRef:
+    name: e2e-mysql-credentials

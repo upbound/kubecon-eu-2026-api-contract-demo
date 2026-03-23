@@ -1,0 +1,99 @@
+# Owner: Team Application (provider-sql)
+# This XRD is the API contract between Team Application and Team Infrastructure.
+# Provider owns: API stability. Consumer owns: valid inputs.
+# Breaking changes require a new version — consumers migrate at their own pace.
+apiVersion: apiextensions.crossplane.io/v2
+kind: CompositeResourceDefinition
+metadata:
+  name: appdatabases.azure.platform.upbound.io
+  annotations:
+    docs.upbound.io/description: "SQL Database on Azure"
+spec:
+  group: azure.platform.upbound.io
+  names:
+    categories:
+    - crossplane
+    kind: AppDatabase
+    plural: appdatabases
+  scope: Namespaced
+  versions:
+  - name: v1alpha1
+    referenceable: true
+    schema:
+      openAPIV3Schema:
+        description: AppDatabase is the Schema for the AppDatabase API.
+        properties:
+          spec:
+            description: AppDatabaseSpec defines the desired state of AppDatabase.
+            properties:
+              parameters:
+                description: AppDatabase parameters
+                properties:
+                  sqlInstanceRef:
+                    type: object
+                    description: |
+                      Reference to the SQLInstance XR to connect to.
+                      Must be in the same namespace as this AppDatabase.
+                    properties:
+                      name:
+                        type: string
+                        description: Name of the SQLInstance XR
+                    required:
+                      - name
+                  databaseName:
+                    type: string
+                    description: Name of the MySQL database to create
+                  userName:
+                    type: string
+                    description: Name of the MySQL user to create
+                  privileges:
+                    type: array
+                    description: SQL privileges to grant to the user on the database
+                    items:
+                      type: string
+                    default: ["SELECT", "INSERT", "UPDATE", "DELETE"]
+                  userPasswordSecretRef:
+                    type: object
+                    description: |
+                      Reference to a Secret containing the password for the MySQL user.
+                      Team Application owns and manages this secret.
+                    properties:
+                      name:
+                        type: string
+                        description: Name of the Secret
+                      namespace:
+                        type: string
+                        description: Namespace of the Secret
+                      key:
+                        type: string
+                        description: Key within the Secret
+                        default: password
+                    required:
+                      - name
+                      - namespace
+                required:
+                  - sqlInstanceRef
+                  - databaseName
+                  - userName
+                  - userPasswordSecretRef
+                type: object
+              writeConnectionSecretToRef:
+                type: object
+                description: Writes app-scoped connection credentials to this Secret
+                properties:
+                  name:
+                    type: string
+                    description: Name of the Secret to write connection details to
+                required:
+                  - name
+            required:
+              - parameters
+              - writeConnectionSecretToRef
+            type: object
+          status:
+            description: AppDatabaseStatus defines the observed state of AppDatabase.
+            type: object
+        required:
+        - spec
+        type: object
+    served: true

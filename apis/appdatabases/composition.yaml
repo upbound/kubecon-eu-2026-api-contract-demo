@@ -1,0 +1,16 @@
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: appdatabases.azure.platform.upbound.io
+spec:
+  compositeTypeRef:
+    apiVersion: azure.platform.upbound.io/v1alpha1
+    kind: AppDatabase
+  mode: Pipeline
+  pipeline:
+  - functionRef:
+      name: solutions-api-contract-demoappdatabase
+    step: appdatabase
+  - functionRef:
+      name: crossplane-contrib-function-auto-ready
+    step: crossplane-contrib-function-auto-ready

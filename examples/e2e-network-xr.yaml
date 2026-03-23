@@ -1,0 +1,17 @@
+# Team: Infrastructure
+# Creates the Azure VNet with subnets — including MySQL delegation
+# Mirrors the e2e test resource (e2e-net-api-contract)
+apiVersion: azure.platform.upbound.io/v1alpha1
+kind: Network
+metadata:
+  name: e2e-net-api-contract
+  namespace: default
+spec:
+  parameters:
+    id: e2e-net-api-contract
+    region: germanywestcentral
+    addressRange: 10.0.0.0/16
+    generalSubnetRange: 10.0.1.0/24
+    databaseSubnets:
+      - addressRange: 10.0.2.0/24
+        serviceType: mysql
